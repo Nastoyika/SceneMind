@@ -23,4 +23,4 @@
 
 **Оценка.** 4 часа, предварительно. **Релиз:** MVP. **Приоритет:** P1.
 
-**Макет FigCraft.** [Профиль](../../prototype/author.png), [настройки аккаунта](../../prototype/settings.png).
+**Макет FigCraft.** [Личный профиль аккаунта](../../prototype/account-profile.png). [Экран RP-личности](../../prototype/persona.png) относится к другой, будущей функции.

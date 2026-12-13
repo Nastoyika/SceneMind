@@ -24,4 +24,4 @@
 
 **Оценка.** 5 часов, предварительно. **Релиз:** MVP. **Приоритет:** P1.
 
-**Макеты FigCraft.** [Свои персонажи](../../prototype/own.png), [карточка](../../prototype/character.png).
+**Макеты FigCraft.** [Мои персонажи](../../prototype/my-characters.png), [редактирование с фото](../../prototype/edit-character.png), [подтверждение удаления](../../prototype/delete-character.png), [карточка](../../prototype/own.png).
