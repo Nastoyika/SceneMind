@@ -28,7 +28,7 @@ SceneMind_Story_Mapping.xlsx, лист «Связь с User Stories», стро�
 <!-- scenemind-lab5:start -->
 ## Детализация требований — лабораторная работа 5
 
-Основа: предоставленная версия отчёта «Подогова А.М. УЖЦ ПО.docx»; уточнения пользователя о локальном MVP. Этап: **MVP**. Это проект требований, реализация не подтверждена.
+Основа: предоставленная версия отчёта «Подогова А.М. УЖЦ ПО.docx»; уточнения пользователя о локальном MVP. Этап: **MVP**. Исходная детализация сохранена; фактическая реализация проверяется по Django-коду и тестам.
 
 ### 1. Дизайн-макеты
 
@@ -44,7 +44,7 @@ SceneMind_Story_Mapping.xlsx, лист «Связь с User Stories», стро�
 
 ### 2. Терминология
 
-Определения персонажа, истории, канона, памяти, контекста, предупреждения и отношений: [единый словарь](https://github.com/Nastoyika/SceneMind/blob/main/docs/requirements/shared.md#терминология). Функциональная область этой истории: **Память / время / знания**. Слова «автор» и «пользователь» обозначают одного локального человека.
+Определения персонажа, истории, канона, памяти, контекста, предупреждения и отношений: [единый словарь](https://github.com/Nastoyika/SceneMind/blob/main/docs/requirements/shared.md#терминология). Функциональная область этой истории: **Память / время / знания**. Автор и пользователь могут совпадать, но права на личные записи определяются аккаунтом владельца.
 
 ### 3. Цель и задачи
 
@@ -54,7 +54,7 @@ SceneMind_Story_Mapping.xlsx, лист «Связь с User Stories», стро�
 
 | Наименование | Описание действия | Предусловие | Права | Требование |
 | --- | --- | --- | --- | --- |
-| Автор истории | Ручное добавление важных событий | Приложение запущено локально; доступна выбранная история и её персонаж. | Действия со своими локальными данными; отдельные аккаунты и администратор не вводятся | [US-3.1](https://github.com/Nastoyika/SceneMind/issues/17) |
+| Автор истории | Ручное добавление важных событий | Приложение запущено локально; доступна выбранная история и её персонаж. | Доступ к личным данным только после входа и только их владельцу | [US-3.1](https://github.com/Nastoyika/SceneMind/issues/17) |
 
 ИИ-персонаж — источник генерируемого ответа, а не субъект прав в приложении. [Общие границы ролей](https://github.com/Nastoyika/SceneMind/blob/main/docs/requirements/shared.md#границы-и-роли).
 
@@ -98,3 +98,4 @@ SceneMind_Story_Mapping.xlsx, лист «Связь с User Stories», стро�
 **Где повторно используются определения полей этого раздела:** [US-3.2 — #18](https://github.com/Nastoyika/SceneMind/issues/18), [US-3.3 — #19](https://github.com/Nastoyika/SceneMind/issues/19), [US-3.4 — #20](https://github.com/Nastoyika/SceneMind/issues/20), [US-3.6 — #22](https://github.com/Nastoyika/SceneMind/issues/22), [US-3.7 — #23](https://github.com/Nastoyika/SceneMind/issues/23), [US-3.8 — #24](https://github.com/Nastoyika/SceneMind/issues/24), [US-5.2 — #33](https://github.com/Nastoyika/SceneMind/issues/33), [US-5.4 — #35](https://github.com/Nastoyika/SceneMind/issues/35), [US-5.8 — #39](https://github.com/Nastoyika/SceneMind/issues/39), [US-6.3 — #42](https://github.com/Nastoyika/SceneMind/issues/42), [US-6.4 — #43](https://github.com/Nastoyika/SceneMind/issues/43).
 
 <!-- scenemind-lab5:end -->
+
