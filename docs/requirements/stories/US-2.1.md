@@ -101,3 +101,9 @@ SceneMind_Story_Mapping.xlsx, лист «Связь с User Stories», стро�
 **Где повторно используются определения полей этого раздела:** [US-2.2 — #10](https://github.com/Nastoyika/SceneMind/issues/10), [US-2.3 — #11](https://github.com/Nastoyika/SceneMind/issues/11), [US-2.5 — #13](https://github.com/Nastoyika/SceneMind/issues/13), [US-2.6 — #14](https://github.com/Nastoyika/SceneMind/issues/14), [US-2.7 — #15](https://github.com/Nastoyika/SceneMind/issues/15), [US-2.8 — #16](https://github.com/Nastoyika/SceneMind/issues/16), [US-5.1 — #32](https://github.com/Nastoyika/SceneMind/issues/32), [US-5.8 — #39](https://github.com/Nastoyika/SceneMind/issues/39), [US-6.3 — #42](https://github.com/Nastoyika/SceneMind/issues/42), [US-6.4 — #43](https://github.com/Nastoyika/SceneMind/issues/43).
 
 <!-- scenemind-lab5:end -->
+
+## Согласованное расширение MVP: авторское вступление (13.12.2026)
+
+Если у выбранного персонажа заполнено `characters.first_message`, новая история начинается с одной сохранённой записи `messages` с `role=character`. Для показа этого текста API не вызывается. Реплика видна сразу, сохраняется после перезагрузки и включается в хронологию следующих запросов к LLM. Обычный текст и действия между одинарными звёздочками отображаются раздельно, без исполнения пользовательского HTML. При пустом поле пользователь начинает диалог первым.
+
+Повторное открытие или обновление страницы не добавляет вступление снова. Изменение текста карточки не меняет существующие сообщения. Исходная ситуация конкретной истории остаётся отдельной от вступления. Ограничения качества ответа модели и прежние критерии рабочего API сохраняются. [Хранение и порядок — US-2.2](US-2.2.md#согласованное-расширение-mvp-начальная-реплика-в-истории-13122026).
