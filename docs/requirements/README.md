@@ -58,3 +58,8 @@
 | US-6.4 | [Удаление истории и связанных данных](https://github.com/Nastoyika/SceneMind/issues/43) | MVP | [Спецификация](stories/US-6.4.md) |
 | US-6.5 | [Пояснение ограничений автоматической проверки](https://github.com/Nastoyika/SceneMind/issues/44) | MVP | [Спецификация](stories/US-6.5.md) |
 | US-6.6 | [Обратная связь об ошибках и ответах](https://github.com/Nastoyika/SceneMind/issues/45) | Альфа | [Спецификация](stories/US-6.6.md) |
+
+
+## Уточнение системы отношений
+
+[Авторские настройки, права, снимок сессии и границы релизов](relationships.md). Сохраняются 45 историй: 22 MVP, 14 Alpha, 8 Beta и 1 Reserve.

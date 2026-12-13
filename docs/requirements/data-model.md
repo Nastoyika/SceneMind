@@ -4,7 +4,7 @@
 
 ## characters
 
-Карточки. Короткая форма — MVP; расширенные сведения и речь — Alpha. Изображение демо не означает требования загрузки аватара.
+CharacterTemplate соответствует таблице characters. Карточка хранит авторский оригинал. Короткая форма — MVP; расширенные сведения и речь — Alpha. Изображение демо не означает требования загрузки аватара.
 
 ```text
 id INTEGER PRIMARY KEY;
@@ -17,12 +17,21 @@ forbidden_actions TEXT;
 speech_style TEXT;
 speech_examples TEXT;
 canonical_rules TEXT;
-avatar_path TEXT
+avatar_path TEXT;
+source_kind TEXT NOT NULL DEFAULT local; -- local/demo, принадлежность в локальном MVP
+initial_relationship_type TEXT NOT NULL DEFAULT strangers;
+initial_relationship_custom_label TEXT;
+initial_relationship_backstory TEXT;
+initial_friendship INTEGER NOT NULL DEFAULT 0 CHECK(initial_friendship BETWEEN -100 AND 100);
+initial_trust INTEGER NOT NULL DEFAULT 0 CHECK(initial_trust BETWEEN -100 AND 100);
+initial_romance INTEGER NOT NULL DEFAULT 0 CHECK(initial_romance BETWEEN -100 AND 100);
+allow_user_relationship_override INTEGER NOT NULL DEFAULT 1 CHECK(allow_user_relationship_override IN (0,1));
+relationship_revision INTEGER NOT NULL DEFAULT 1
 ```
 
 ## stories
 
-Независимые истории. interaction_mode: обычный чат; личная сцена — Alpha, имитация звонка текстом — Beta. content_mode в MVP SFW.
+RoleplaySession соответствует таблице stories. Независимые истории. interaction_mode: обычный чат; личная сцена — Alpha, имитация звонка текстом — Beta. content_mode в MVP SFW.
 
 ```text
 id INTEGER PRIMARY KEY;
@@ -33,6 +42,14 @@ world_rules TEXT;
 canon_override TEXT;
 interaction_mode TEXT;
 content_mode TEXT DEFAULT SFW;
+initial_relationship_type TEXT;
+initial_relationship_custom_label TEXT;
+relationship_backstory_snapshot TEXT;
+initial_friendship_snapshot INTEGER CHECK(initial_friendship_snapshot BETWEEN -100 AND 100);
+initial_trust_snapshot INTEGER CHECK(initial_trust_snapshot BETWEEN -100 AND 100);
+initial_romance_snapshot INTEGER CHECK(initial_romance_snapshot BETWEEN -100 AND 100);
+allow_user_relationship_override_snapshot INTEGER NOT NULL CHECK(allow_user_relationship_override_snapshot IN (0,1));
+relationship_revision_snapshot INTEGER;
 created_at TEXT
 ```
 
@@ -89,12 +106,12 @@ location TEXT
 
 ## relationship_state
 
-MVP: все три числа с CHECK от −100 до +100. Начальное 0 — нейтральное проектное решение, которое можно уточнить; четвёртая настороженность не вводится.
+MVP: текущие целочисленные значения с CHECK от -100 до +100. При создании истории они копируются из стартовых настроек автора. Ноль используется только для нейтрального шаблона. Четвёртая шкала настороженности не вводится.
 
 ```text
 story_id INTEGER PRIMARY KEY REFERENCES stories(id) ON DELETE CASCADE;
-trust INTEGER DEFAULT 0;
-friendship INTEGER DEFAULT 0;
+trust INTEGER NOT NULL CHECK(trust BETWEEN -100 AND 100);
+friendship INTEGER NOT NULL CHECK(friendship BETWEEN -100 AND 100);
 romance INTEGER DEFAULT 0
 ```
 
@@ -171,3 +188,14 @@ created_at TEXT
 `characters 1 → N stories`; `stories 1 → N messages / memory_facts / warnings / relationship_changes`; `stories 1 → 1 relationship_state`. В SQLite включается контроль внешних ключей. Выбранная история удаляется транзакционно с зависимыми данными; общая карточка героя и другие истории остаются. Ссылки и каскады следует проверять при реализации миграций.
 
 Для кнопок и вычисляемых подписей отдельная колонка не нужна. Физические enum/CHECK, индексы и стратегия фиксации запросов уточняются в реализации без изменения пользовательского смысла. Не вводятся произвольные максимальные длины полей, аккаунты, пароли или облачные таблицы. Текстовые поля формы, не объявленные обязательными, могут оставаться пустыми.
+
+
+## Инициализация и обновление отношений
+
+В одной транзакции создаются stories, снимок начальных отношений и relationship_state. Поле интерфейса allowUserRelationshipOverride соответствует characters.allow_user_relationship_override; сессия читает собственное allow_user_relationship_override_snapshot. Флажок «Запретить пользователю изменять начальные отношения» показывает обратное значение. Для запрета сохраняется 0.
+
+Доступ к исходному шаблону проверяется по принадлежности. Сервис будущего Django-приложения проверяет снимок разрешения перед ручной записью, даже если запрос отправлен вне интерфейса. Отмена не вызывает сохранение. Ошибка валидации сохраняет введённые данные формы для исправления.
+
+Редактирование шаблона повышает relationship_revision и влияет только на новые сессии. Существующие снимки и текущие значения остаются прежними. Это выбранное проектное правило. В Alpha копия правил отношений также сохраняется для ветки; событие применяется к её состоянию независимо от ручного запрета. Поля причин содержат фактическую разницу после ограничения диапазона.
+
+Начальный пресет MVP и вычисляемый текущий статус Beta хранятся и отображаются раздельно. Текущий статус вычисляется по нескольким шкалам и правилам персонажа. Приведённые определения являются проектной схемой, а не готовыми Django-моделями или миграциями.
