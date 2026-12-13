@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Мой профиль — SceneMind{% endblock %}
+{% block content %}
+<section class="page-intro"><p class="eyebrow">АККАУНТ / ПРОФИЛЬ</p><h1>Мой профиль</h1><p>Зарегистрирована {{ user.date_joined|date:'d.m.Y' }} · username: {{ user.username }}</p></section>
+<section class="form-layout"><div class="panel profile-summary"><div class="profile-avatar" aria-label="Стандартный аватар">{{ profile.display_name|default:user.username|first|upper }}</div><p>{{ profile.display_name|default:user.username }}</p><p><a href="{% url 'stories:index' %}">Мои чаты →</a></p><p><a href="{% url 'characters:mine' %}">Мои персонажи →</a></p><p><a href="{% url 'accounts:password' %}">Сменить пароль →</a></p><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="button secondary" type="submit">Выйти</button></form></div><form class="panel character-form" method="post">{% csrf_token %}{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}<button class="button primary" type="submit">Сохранить профиль</button></form></section>
+{% endblock %}

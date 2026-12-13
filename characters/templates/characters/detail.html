@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}{{ character.name }} — SceneMind{% endblock %}
+{% block content %}
+<p class="back-link"><a href="{% url 'characters:catalog' %}">← Назад к каталогу</a></p>
+<section class="detail-layout">
+    <div class="portrait portrait-large portrait-{{ character.source_kind }}{% if character.photo %} has-photo{% endif %}">{% if character.photo %}<img src="{% url 'characters:photo' character.id %}" alt="Фото персонажа {{ character.name }}">{% else %}<span>{{ character.name|first }}</span>{% endif %}<small>✦</small></div>
+    <div class="panel detail-copy">
+        <p class="eyebrow">{% if character.source_kind == 'demo' %}ДЕМОНСТРАЦИОННЫЙ ПЕРСОНАЖ{% else %}МОЙ ПЕРСОНАЖ{% endif %}</p>
+        <h1>{{ character.name }}</h1>
+        {% if character.description %}<p class="lead">{{ character.description|linebreaksbr }}</p>{% endif %}
+        {% if character.personality %}<h2>Характер</h2><p>{{ character.personality|linebreaksbr }}</p>{% endif %}
+        {% if character.canonical_rules %}<h2>Исходный канон</h2><p>{{ character.canonical_rules|linebreaksbr }}</p>{% endif %}
+        <div class="actions">
+            {% if user.is_authenticated %}<form method="post" action="{% url 'stories:start' character.id %}">{% csrf_token %}<button class="button primary" type="submit">Начать историю →</button></form>{% else %}<a class="button primary" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Войти, чтобы начать историю →</a>{% endif %}
+            {% if can_edit %}<a class="button secondary" href="{% url 'characters:edit' character.id %}">Изменить карточку</a><a class="button secondary" href="{% url 'characters:initial_relationships' character.id %}">Начальные отношения</a><a class="button danger" href="{% url 'characters:delete' character.id %}">Удалить</a>{% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Память истории — SceneMind{% endblock %}
+{% block content %}
+<p class="back-link"><a href="{{ story.get_absolute_url }}">← Вернуться в диалог</a></p>
+<section class="page-intro"><p class="eyebrow">МОИ ЧАТЫ / {{ story.character.name|upper }}</p><h1>Память истории</h1><p>Записывай важные события вручную. Только отмеченные факты будут учтены в новых ответах.</p><p>Простая проверка расхождений поддерживает точные записи вида «Код двери: 1234» и «Цвет двери: красный». Другие факты модель учитывает, но автоматически сравнить их приложение пока не умеет.</p></section>
+<div class="memory-layout">
+    <section class="panel"><h2>Сохранённые факты</h2>
+        {% for fact in facts %}
+        <article class="memory-fact"><p>{{ fact.text|linebreaksbr }}</p><small>{% if fact.include_in_context %}✓ Учитывается в ответах{% else %}Не включён в контекст{% endif %}</small>
+            <div class="actions"><a class="button secondary small" href="{% url 'stories:edit_memory' story.id fact.id %}">Изменить</a><a class="button quiet small" href="{% url 'stories:delete_memory' story.id fact.id %}">Удалить</a></div>
+        </article>
+        {% empty %}<div class="empty-state">Память этой истории пока пуста.</div>{% endfor %}
+    </section>
+    <form class="panel memory-form" method="post" novalidate><h2>Добавить факт</h2>{% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="field"><label for="{{ form.text.id_for_label }}">{{ form.text.label }}</label>{{ form.text }}{% if form.text.errors %}<div class="field-error">{{ form.text.errors }}</div>{% endif %}</div>
+        <div class="field check-field"><label for="{{ form.include_in_context.id_for_label }}">{{ form.include_in_context }} {{ form.include_in_context.label }}</label></div>
+        <button class="button primary" type="submit">Сохранить факт</button>
+    </form>
+</div>
+{% endblock %}

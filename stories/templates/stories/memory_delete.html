@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Удалить факт — SceneMind{% endblock %}
+{% block content %}
+<p class="back-link"><a href="{% url 'stories:memory' story.id %}">← Назад к памяти</a></p>
+<section class="page-intro"><p class="eyebrow">ПАМЯТЬ / {{ story.character.name|upper }}</p><h1>Удалить факт?</h1><p>Он исчезнет из памяти этой истории. Сообщения и другие истории сохранятся.</p></section>
+<div class="panel memory-edit-form"><p>{{ fact.text|linebreaksbr }}</p><form method="post" class="actions">{% csrf_token %}<button class="button danger" type="submit">Удалить факт</button><a class="button quiet" href="{% url 'stories:memory' story.id %}">Отмена</a></form></div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load rp_format %}
+{% block title %}Диалог: {{ story.character.name }} — SceneMind{% endblock %}
+{% block content %}
+<p class="back-link"><a href="{% url 'stories:index' %}">← Мои чаты</a></p>
+<div class="chat-layout">
+    <aside class="panel chat-character">
+        <div class="portrait portrait-small portrait-{{ story.character.source_kind }}{% if story.character.photo %} has-photo{% endif %}">{% if story.character.photo %}<img src="{% url 'characters:photo' story.character.id %}" alt="Фото персонажа {{ story.character.name }}">{% else %}<span>{{ story.character.name|first }}</span>{% endif %}<small>✦</small></div>
+        <h2>{{ story.character.name }}</h2>
+        <p>{{ story.character.description }}</p>
+        <a href="{{ story.character.get_absolute_url }}">Открыть карточку →</a>
+        <p class="chat-story-number">{{ story.display_title }} · {{ story.created_at|date:'d.m.Y H:i' }}</p>
+    </aside>
+
+    <section class="panel chat-main" aria-label="Диалог">
+        <div class="chat-heading"><div><p class="eyebrow">РОЛЕВАЯ ИСТОРИЯ · <span class="sfw-badge">SFW</span></p><h1>{{ story.character.name }}</h1>{% if story.scene_place %}<span class="chat-scene">{{ story.scene_place }}</span>{% endif %}</div><div class="chat-actions"><a class="button secondary small" href="{% url 'stories:memory' story.id %}">Память</a><a class="button secondary small" href="{% url 'stories:settings' story.id %}">Настройки истории</a></div></div>
+        <div class="message-list" id="conversation" aria-live="polite">
+            {% for message in chat_messages %}
+            <article class="message message-{{ message.role }}{% if message.status == 'error' %} message-error{% endif %}">
+                <strong>{% if message.role == 'character' %}{{ story.character.name }}{% else %}Ты{% endif %}</strong>
+                <p>{{ message.content|rp_text }}</p>
+                {% for warning in message.warnings.all %}<div class="story-warning" role="note"><strong>Возможное противоречие</strong><p>{{ warning.explanation }}</p><small>Проверено только явное правило «{{ warning.rule_text }}». Решение принимаешь ты. <a href="{% url 'help' %}">О проверке</a></small></div>{% endfor %}
+                {% if message.status == 'error' %}
+                <div class="reply-error" role="alert">
+                    <p>{{ message.error_text|default:'Ответ не получен. Попробуй ещё раз.' }}</p>
+                    <form action="{% url 'stories:retry' story.id message.id %}" method="post">{% csrf_token %}<button class="button secondary small" type="submit">Повторить ответ</button></form>
+                </div>
+                {% elif message.status == 'waiting' %}<p class="reply-waiting">Ожидаем ответ персонажа…</p>{% endif %}
+            </article>
+            {% empty %}<div class="chat-empty">История началась. Напиши первую реплику персонажу.</div>{% endfor %}
+        </div>
+        <form class="composer" action="{% url 'stories:send' story.id %}" method="post" id="message-form">
+            {% csrf_token %}<input type="hidden" name="request_key" value="{{ request_key }}">
+            <label for="id_content" class="visually-hidden">Твоя реплика</label>
+            {{ form.content }}
+            {% for error in form.content.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            {% for error in form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            <div class="composer-bottom"><span id="sending-status" aria-live="polite">Сообщение сохранится в этой истории</span><button class="button primary" type="submit" id="send-button">Отправить ↑</button></div>
+        </form>
+    </section>
+
+    <aside class="panel chat-memory" aria-label="Память и отношения">
+        <h2>Память и отношения</h2><p class="muted">Состояние персонажа в этой истории</p>
+        <div class="relationship-summary"><h3>Отношения</h3>
+            <div class="relation-scale scale-trust"><p>Доверие <strong>{{ story.relationships.trust|stringformat:'+d' }}</strong></p><div class="scale-track" style="--position:{{ story.relationships.trust_percent }}%"><span></span></div></div>
+            <div class="relation-scale scale-friendship"><p>Дружба / враждебность <strong>{{ story.relationships.friendship|stringformat:'+d' }}</strong></p><div class="scale-track" style="--position:{{ story.relationships.friendship_percent }}%"><span></span></div></div>
+            <div class="relation-scale scale-romance"><p>Романтика <strong>{{ story.relationships.romance|stringformat:'+d' }}</strong></p><div class="scale-track" style="--position:{{ story.relationships.romance_percent }}%"><span></span></div></div>
+            <div class="scale-labels"><span>−100</span><span>0</span><span>+100</span></div>
+            <a class="button secondary small memory-link" href="{% url 'stories:relationships' story.id %}">Настроить отношения</a>
+        </div>
+        <a class="button secondary small memory-link" href="{% url 'stories:memory' story.id %}">Открыть память</a>
+        <p class="chat-limits">Режим SFW: без откровенных сцен. Проверка ответов частична; решение о сюжете принимаешь ты. <a href="{% url 'help' %}">Подробнее</a></p>
+    </aside>
+</div>
+<script>
+document.getElementById('message-form').addEventListener('submit', function (event) {
+    if (!this.reportValidity()) { event.preventDefault(); return; }
+    document.getElementById('send-button').disabled = true;
+    document.getElementById('send-button').textContent = 'Отправляем…';
+    document.getElementById('sending-status').textContent = 'Персонаж отвечает…';
+});
+document.getElementById('conversation').scrollTop = document.getElementById('conversation').scrollHeight;
+</script>
+{% endblock %}

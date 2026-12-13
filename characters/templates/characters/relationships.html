@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Начальные отношения — {{ character.name }} — SceneMind{% endblock %}
+{% block content %}
+<p class="back-link"><a href="{{ character.get_absolute_url }}">← К персонажу</a></p>
+<section class="form-layout">
+    <div>
+        <p class="eyebrow">СТУДИЯ / ОТНОШЕНИЯ</p>
+        <h1>Начальные отношения</h1>
+        <p class="lead">Выбери, какими будут отношения с {{ character.name }} в новых историях. Уже начатые истории сохранят прежние значения.</p>
+        <p>Числа от −100 до +100 можно изменить вручную. Тип предлагает стартовые значения, но не ограничивает твой выбор.</p>
+    </div>
+    <form class="panel character-form" method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="field-error">{{ field.errors }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        <div class="actions">
+            <button class="button primary" type="submit">Сохранить отношения</button>
+            <a class="button quiet" href="{{ character.get_absolute_url }}">Отмена</a>
+        </div>
+    </form>
+</section>
+<script>
+    const presets = {
+        strangers: [0, 0, 0], friends: [50, 60, 0], enemies: [-60, -70, 0],
+        lovers: [75, 70, 80], friends_with_benefits: [35, 55, 45],
+        enemies_in_love: [-30, -50, 65], after_betrayal: [-75, -25, 25], other: [0, 0, 0]
+    };
+    document.getElementById('id_initial_relationship_type').addEventListener('change', function () {
+        const values = presets[this.value];
+        if (!values) return;
+        ['initial_trust', 'initial_friendship', 'initial_romance'].forEach(function (name, index) {
+            document.getElementById('id_' + name).value = values[index];
+        });
+    });
+</script>
+{% endblock %}

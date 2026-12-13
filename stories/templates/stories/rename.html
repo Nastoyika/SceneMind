@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Название истории — SceneMind{% endblock %}
+{% block content %}
+<p class="back-link"><a href="{% url 'stories:index' %}">← Мои чаты</a></p>
+<section class="form-layout"><div><p class="eyebrow">МОИ ЧАТЫ / НАЗВАНИЕ</p><h1>Переименовать историю</h1><p class="lead">Диалог с {{ story.character.name }}. Пустое поле вернёт название по имени персонажа и дате.</p></div><form class="panel character-form" method="post">{% csrf_token %}{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}<div class="actions"><button class="button primary" type="submit">Сохранить</button><a class="button quiet" href="{% url 'stories:index' %}">Отмена</a></div></form></section>
+{% endblock %}

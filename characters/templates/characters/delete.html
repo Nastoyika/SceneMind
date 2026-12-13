@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Удалить персонажа — SceneMind{% endblock %}
+{% block content %}
+<p class="back-link"><a href="{% url 'characters:mine' %}">← Мои персонажи</a></p>
+<section class="page-intro"><p class="eyebrow">МОИ ПЕРСОНАЖИ / УДАЛЕНИЕ</p><h1>Удалить «{{ character.name }}»?</h1><p>Карточка исчезнет из каталога и раздела «Мои персонажи». Уже сохранённые истории, сообщения и память останутся доступны в «Моих чатах».</p></section>
+<div class="panel story-danger-zone">{% if error %}<p class="field-error" role="alert">{{ error }}</p>{% endif %}<form method="post" class="actions">{% csrf_token %}<button class="button danger" type="submit">Да, удалить персонажа</button><a class="button quiet" href="{% url 'characters:mine' %}">Отмена</a></form></div>
+{% endblock %}

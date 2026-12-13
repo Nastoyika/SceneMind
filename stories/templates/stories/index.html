@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Мои чаты — SceneMind{% endblock %}
+{% block content %}
+<section class="page-intro"><p class="eyebrow">РАЗДЕЛ / МОИ ЧАТЫ</p><h1>Твои истории</h1><p>Каждый разговор хранится отдельно от карточки персонажа.</p></section>
+<section class="section">
+    {% if stories %}<div class="story-list">{% for story in stories %}<div class="story-row"><span><strong>{{ story.display_title }}</strong><small>{{ story.character.name }} · Создана {{ story.created_at|date:'d.m.Y H:i' }}{% if story.last_message_at %} · Последняя реплика {{ story.last_message_at|date:'d.m.Y H:i' }}{% endif %}</small></span><span class="actions"><a class="button primary small" href="{{ story.get_absolute_url }}">Открыть</a><a class="button secondary small" href="{% url 'stories:rename' story.id %}">Переименовать</a><a class="button danger small" href="{% url 'stories:delete_story' story.id %}">Удалить</a></span></div>{% endfor %}</div>
+    {% else %}<div class="empty-state">У тебя пока нет историй. <a href="{% url 'characters:catalog' %}">Выбери персонажа</a>, чтобы начать.</div>{% endif %}
+</section>
+{% endblock %}

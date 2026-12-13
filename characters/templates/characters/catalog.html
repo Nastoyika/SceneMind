@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Каталог персонажей — SceneMind{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <p class="eyebrow">РАЗДЕЛ / ИССЛЕДОВАТЬ</p>
+    <h1>Найди свою следующую историю</h1>
+    <p>Тысячи миров начинаются с одного разговора.</p>
+</section>
+<section class="section">
+    <div class="section-heading"><h2>Персонажи</h2><a class="button secondary small" href="{% url 'characters:create' %}">+ Создать своего</a></div>
+    <form class="catalog-search" action="{% url 'characters:catalog' %}" method="get" role="search">
+        <label for="character-search">Поиск персонажей</label>
+        <div class="catalog-search-controls">
+            <input id="character-search" name="q" type="search" value="{{ query }}" placeholder="Имя или описание персонажа" maxlength="100" autocomplete="off">
+            <button class="button primary" type="submit">Найти</button>
+            {% if query %}<a class="button quiet" href="{% url 'characters:catalog' %}">Сбросить</a>{% endif %}
+        </div>
+    </form>
+    {% if characters %}
+        <div class="card-grid">{% for character in characters %}{% include 'characters/card.html' %}{% endfor %}</div>
+    {% else %}
+        <div class="empty-state">{% if query %}По запросу «{{ query }}» персонажи не найдены. Попробуй другое имя или описание.{% else %}Персонажей пока нет. Создай своего или загрузи демонстрационные карточки.{% endif %}</div>
+    {% endif %}
+</section>
+{% endblock %}

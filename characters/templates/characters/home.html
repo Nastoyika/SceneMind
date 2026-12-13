@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}SceneMind — истории с характером{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow">✦ ИСТОРИИ, КОТОРЫЕ ЖИВУТ</p>
+        <h1>У каждой истории есть душа.<br><span>А у твоей — память.</span></h1>
+        <p>Знакомься с персонажами, создавай собственные миры и проживай истории, которые меняются вместе с тобой.</p>
+        <div class="actions">
+            <a class="button primary" href="{% url 'characters:catalog' %}">Исследовать персонажей →</a>
+            <a class="button secondary" href="{% url 'characters:create' %}">Создать своего</a>
+        </div>
+        <p class="hero-tags">✦ Память &nbsp; ✦ Характер &nbsp; ✦ Отношения &nbsp; ✦ Твой канон</p>
+    </div>
+    <div class="hero-art" aria-hidden="true"><div class="hero-orbit"></div><span>✦</span><p>ТВОЙ МИР · ТВОЯ ИСТОРИЯ</p></div>
+</section>
+<section class="section">
+    <div class="section-heading"><h2>Начни свою историю</h2><a href="{% url 'characters:catalog' %}">Смотреть всех →</a></div>
+    {% if featured %}
+        <div class="card-grid">
+            {% for character in featured %}{% include 'characters/card.html' %}{% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">Демонстрационные персонажи ещё не загружены. Запусти команду <code>python manage.py seed_demo_characters</code> или создай своего.</div>
+    {% endif %}
+</section>
+{% endblock %}

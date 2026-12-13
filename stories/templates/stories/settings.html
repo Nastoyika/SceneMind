@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Настройки истории — SceneMind{% endblock %}
+{% block content %}
+<p class="back-link"><a href="{{ story.get_absolute_url }}">← Вернуться в диалог</a></p>
+<section class="page-intro"><p class="eyebrow">МОИ ЧАТЫ / {{ story.character.name|upper }}</p><h1>Настройки истории</h1><p>Место действия и твоя версия канона относятся только к этому диалогу.</p></section>
+<form class="panel story-settings-form" method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+        <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors }}</div>{% endif %}</div>
+    {% endfor %}
+    <div class="actions"><button class="button primary" type="submit">Сохранить изменения</button><a class="button quiet" href="{{ story.get_absolute_url }}">Отмена</a></div>
+</form>
+<section class="panel story-danger-zone"><h2>Удалить эту историю</h2><p>Удалятся её сообщения, память и текущие отношения. Карточка персонажа и другие истории сохранятся.</p><a class="button danger" href="{% url 'stories:delete_story' story.id %}">Удалить историю №{{ story.id }}</a></section>
+{% endblock %}

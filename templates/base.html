@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SceneMind{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=6">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'home' %}"><span class="brand-mark">✦</span> SceneMind</a>
+            <nav aria-label="Главное меню">
+                <a href="{% url 'home' %}">Главная</a>
+                <a href="{% url 'characters:catalog' %}">Каталог</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'stories:index' %}">Мои чаты</a>
+                <a href="{% url 'characters:mine' %}">Мои персонажи</a>
+                <a href="{% url 'accounts:profile' %}">Мой профиль</a>
+                <form method="post" action="{% url 'accounts:logout' %}" class="nav-form">{% csrf_token %}<button type="submit">Выйти</button></form>
+                {% else %}
+                <a href="{% url 'accounts:login' %}">Войти</a>
+                <a href="{% url 'accounts:register' %}">Регистрация</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    <main class="container" id="content">
+        {% if messages %}{% for message in messages %}<p class="site-notice" role="status">{{ message }}</p>{% endfor %}{% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div><strong>SceneMind</strong><p>Истории с характером, памятью и воображением.</p></div>
+            <span>Локальный учебный проект</span>
+        </div>
+    </footer>
+</body>
+</html>

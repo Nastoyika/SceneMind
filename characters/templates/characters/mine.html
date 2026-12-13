@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Мои персонажи — SceneMind{% endblock %}
+{% block content %}
+<section class="page-intro"><p class="eyebrow">РАЗДЕЛ / МОИ ПЕРСОНАЖИ</p><h1>Мои персонажи</h1><p>Здесь собраны только карточки, которые ты создала.</p></section>
+<section class="section"><div class="section-heading"><h2>Карточки</h2><a class="button primary small" href="{% url 'characters:create' %}">+ Создать персонажа</a></div>
+{% if characters %}<div class="card-grid">{% for character in characters %}<div>{% include 'characters/card.html' %}<p class="actions"><a class="button secondary small" href="{% url 'characters:edit' character.id %}">Изменить</a><a class="button danger small" href="{% url 'characters:delete' character.id %}">Удалить</a></p></div>{% endfor %}</div>
+{% else %}<div class="empty-state">У тебя пока нет собственных персонажей.</div>{% endif %}</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+<a class="character-card" href="{{ character.get_absolute_url }}">
+    <div class="portrait portrait-{{ character.source_kind }}{% if character.photo %} has-photo{% endif %}">{% if character.photo %}<img src="{% url 'characters:photo' character.id %}" alt="Фото персонажа {{ character.name }}">{% else %}<span>{{ character.name|first }}</span>{% endif %}<small>✦</small></div>
+    <div class="card-body">
+        <h3>{{ character.name }}</h3>
+        <p>{{ character.description|default:'История начинается с одного разговора.'|truncatechars:105 }}</p>
+        <div class="card-meta"><span>{% if character.source_kind == 'demo' %}Демонстрационный{% else %}Мой персонаж{% endif %}</span><span class="badge">SFW</span></div>
+    </div>
+</a>

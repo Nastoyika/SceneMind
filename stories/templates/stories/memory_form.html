@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Изменить факт — SceneMind{% endblock %}
+{% block content %}
+<p class="back-link"><a href="{% url 'stories:memory' story.id %}">← Назад к памяти</a></p>
+<section class="page-intro"><p class="eyebrow">ПАМЯТЬ / {{ story.character.name|upper }}</p><h1>Изменить факт</h1></section>
+<form class="panel memory-edit-form" method="post" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="field"><label for="{{ form.text.id_for_label }}">{{ form.text.label }}</label>{{ form.text }}{% if form.text.errors %}<div class="field-error">{{ form.text.errors }}</div>{% endif %}</div>
+    <div class="field check-field"><label for="{{ form.include_in_context.id_for_label }}">{{ form.include_in_context }} {{ form.include_in_context.label }}</label></div>
+    <div class="actions"><button class="button primary" type="submit">Сохранить изменения</button><a class="button quiet" href="{% url 'stories:memory' story.id %}">Отмена</a></div>
+</form>
+{% endblock %}
