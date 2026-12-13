@@ -1,6 +1,6 @@
 # Проектируемая схема SQLite
 
-**Актуализация 13.12.2026.** Реальная схема Django включает `CharacterTemplate.first_message` (`characters.0003`), `CharacterTemplate.owner` и `is_archived` (`characters.0004`), `RoleplaySession.owner` и `title` (`stories.0005`), `UserProfile` (`accounts.0001`), а также встроенные таблицы `auth_user` и `django_session`. Дочерние `Message`, `MemoryFact` и `RelationshipState` принадлежат конкретной истории; доступ к ним проверяется через её владельца. Старые пользовательские карточки и истории переданы явно выбранному аккаунту. Демонстрационные карточки сохраняют `owner_id = NULL` как общие.
+**Актуализация 13.12.2026.** Реальная схема Django включает `CharacterTemplate.first_message` (`characters.0003`), `CharacterTemplate.owner` и `is_archived` (`characters.0004`), `CharacterTemplate.photo` (`characters.0005`), `RoleplaySession.owner` и `title` (`stories.0005`), `UserProfile` (`accounts.0001`), а также встроенные таблицы `auth_user` и `django_session`. Дочерние `Message`, `MemoryFact` и `RelationshipState` принадлежат конкретной истории; доступ к ним проверяется через её владельца. Старые пользовательские карточки и истории переданы явно выбранному аккаунту. Демонстрационные карточки сохраняют `owner_id = NULL` как общие.
 
 Ниже приведена исходная проектная схема для базовых 45 историй. Не все перечисленные перспективные поля реализованы. Фактическое состояние определяется Django Models и применёнными миграциями; перспективные расширения появляются только в соответствующем релизе.
 
@@ -14,6 +14,7 @@ name TEXT NOT NULL;
 description TEXT;
 personality TEXT;
 first_message TEXT; -- необязательное авторское вступление; не равно stories.opening_situation
+photo TEXT; -- путь к необязательному файлу изображения в локальном хранилище; выдача через проверку владельца
 biography TEXT;
 motivation TEXT;
 forbidden_actions TEXT;
