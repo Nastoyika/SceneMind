@@ -91,7 +91,7 @@ SceneMind_Story_Mapping.xlsx, лист «Связь с User Stories», стро�
 - [ ] Видны ровно три предусмотренных требованиями показателя с понятными названиями.
 - [ ] Четвёртая демонстрационная настороженность макета не добавляется в обязательные три шкалы. Значения другой истории не подменяют текущие.
 
-Исходные критерии приёмки выше сохраняют силу. Состояние выполнения этой истории данной документацией не меняется. [Реестр 45 требований](https://github.com/Nastoyika/SceneMind/blob/main/docs/requirements/README.md).
+Исходные критерии приёмки выше сохраняют силу. Состояние выполнения этой истории данной документацией не меняется. [Актуальный реестр требований](https://github.com/Nastoyika/SceneMind/blob/main/docs/requirements/README.md).
 
 **Где повторно используются определения полей этого раздела:** [US-4.2 — #26](https://github.com/Nastoyika/SceneMind/issues/26), [US-4.3 — #27](https://github.com/Nastoyika/SceneMind/issues/27), [US-4.6 — #30](https://github.com/Nastoyika/SceneMind/issues/30), [US-4.7 — #31](https://github.com/Nastoyika/SceneMind/issues/31).
 

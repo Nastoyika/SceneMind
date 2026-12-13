@@ -96,7 +96,7 @@ SceneMind_Story_Mapping.xlsx, лист «Связь с User Stories», стро�
 - [ ] Есть реальный запрос к выбранной модели и ответ; роли пользователя и персонажа различимы.
 - [ ] Пустая реплика не отправляется. Ошибка или ожидание обрабатываются по US-2.8. Заранее подготовленный ответ кликабельного прототипа не засчитывается как реализованное общение с моделью.
 
-Исходные критерии приёмки выше сохраняют силу. Состояние выполнения этой истории данной документацией не меняется. [Реестр 45 требований](https://github.com/Nastoyika/SceneMind/blob/main/docs/requirements/README.md).
+Исходные критерии приёмки выше сохраняют силу. Состояние выполнения этой истории данной документацией не меняется. [Актуальный реестр требований](https://github.com/Nastoyika/SceneMind/blob/main/docs/requirements/README.md).
 
 **Где повторно используются определения полей этого раздела:** [US-2.2 — #10](https://github.com/Nastoyika/SceneMind/issues/10), [US-2.3 — #11](https://github.com/Nastoyika/SceneMind/issues/11), [US-2.5 — #13](https://github.com/Nastoyika/SceneMind/issues/13), [US-2.6 — #14](https://github.com/Nastoyika/SceneMind/issues/14), [US-2.7 — #15](https://github.com/Nastoyika/SceneMind/issues/15), [US-2.8 — #16](https://github.com/Nastoyika/SceneMind/issues/16), [US-5.1 — #32](https://github.com/Nastoyika/SceneMind/issues/32), [US-5.8 — #39](https://github.com/Nastoyika/SceneMind/issues/39), [US-6.3 — #42](https://github.com/Nastoyika/SceneMind/issues/42), [US-6.4 — #43](https://github.com/Nastoyika/SceneMind/issues/43).
 

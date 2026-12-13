@@ -95,7 +95,7 @@ SceneMind_Story_Mapping.xlsx, лист «Связь с User Stories», стро�
 - [ ] Две истории могут хранить различные условия без взаимной подмены.
 - [ ] Пустые необязательные условия не дополняются фактами из другой истории. При отмене прежняя сцена сохранена.
 
-Исходные критерии приёмки выше сохраняют силу. Состояние выполнения этой истории данной документацией не меняется. [Реестр 45 требований](https://github.com/Nastoyika/SceneMind/blob/main/docs/requirements/README.md).
+Исходные критерии приёмки выше сохраняют силу. Состояние выполнения этой истории данной документацией не меняется. [Актуальный реестр требований](https://github.com/Nastoyika/SceneMind/blob/main/docs/requirements/README.md).
 
 **Где повторно используются определения полей этого раздела:** [US-1.8 — #8](https://github.com/Nastoyika/SceneMind/issues/8), [US-3.8 — #24](https://github.com/Nastoyika/SceneMind/issues/24), [US-5.2 — #33](https://github.com/Nastoyika/SceneMind/issues/33).
 

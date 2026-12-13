@@ -93,7 +93,7 @@ SceneMind_Story_Mapping.xlsx, лист «Связь с User Stories», стро�
 - [ ] Ручной факт принадлежит выбранной истории и доступен после её повторного открытия.
 - [ ] Пустой факт не сохраняется. До явного сохранения факт не появляется в памяти; отправка обычного сообщения сама по себе не означает автоматическое извлечение факта в MVP.
 
-Исходные критерии приёмки выше сохраняют силу. Состояние выполнения этой истории данной документацией не меняется. [Реестр 45 требований](https://github.com/Nastoyika/SceneMind/blob/main/docs/requirements/README.md).
+Исходные критерии приёмки выше сохраняют силу. Состояние выполнения этой истории данной документацией не меняется. [Актуальный реестр требований](https://github.com/Nastoyika/SceneMind/blob/main/docs/requirements/README.md).
 
 **Где повторно используются определения полей этого раздела:** [US-3.2 — #18](https://github.com/Nastoyika/SceneMind/issues/18), [US-3.3 — #19](https://github.com/Nastoyika/SceneMind/issues/19), [US-3.4 — #20](https://github.com/Nastoyika/SceneMind/issues/20), [US-3.6 — #22](https://github.com/Nastoyika/SceneMind/issues/22), [US-3.7 — #23](https://github.com/Nastoyika/SceneMind/issues/23), [US-3.8 — #24](https://github.com/Nastoyika/SceneMind/issues/24), [US-5.2 — #33](https://github.com/Nastoyika/SceneMind/issues/33), [US-5.4 — #35](https://github.com/Nastoyika/SceneMind/issues/35), [US-5.8 — #39](https://github.com/Nastoyika/SceneMind/issues/39), [US-6.3 — #42](https://github.com/Nastoyika/SceneMind/issues/42), [US-6.4 — #43](https://github.com/Nastoyika/SceneMind/issues/43).
 
