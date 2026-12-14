@@ -103,6 +103,24 @@ class ProviderContextTests(TestCase):
         self.assertEqual(messages[-1]['content'], 'Я потеряла группу.')
         self.assertNotIn('Чужой разговор', str(messages))
 
+    def test_extreme_hostility_guides_the_next_provider_reply(self):
+        state = self.story.relationships
+        state.friendship = -100
+        state.trust = -100
+        state.save()
+        prompt = self.request_messages()[0]['content']
+        self.assertIn('враждебность очень сильная', prompt)
+        self.assertIn('Простое приветствие пользователя не делает персонажа приветливым', prompt)
+        self.assertIn('почти не доверяет пользователю', prompt)
+        self.assertIn('ограничение касается содержания сцены, а не отношений', prompt)
+
+        state.friendship = 0
+        state.trust = 0
+        state.save()
+        neutral_prompt = self.request_messages()[0]['content']
+        self.assertNotIn('враждебность очень сильная', neutral_prompt)
+        self.assertNotIn('почти не доверяет пользователю', neutral_prompt)
+
     @patch('stories.llm.OpenAI')
     def test_stray_english_triggers_one_russian_rewrite(self, client_class):
         client = client_class.return_value
