@@ -24,11 +24,10 @@ def index(request):
 
 @require_POST
 def start(request, character_id):
-    from django.db.models import Q
-    character = get_object_or_404(CharacterTemplate.objects.filter(
-        Q(source_kind="demo") | Q(source_kind="local", owner=request.user) if request.user.is_authenticated else Q(source_kind="demo"),
-        is_archived=False,
-    ), pk=character_id)
+    character = get_object_or_404(
+        CharacterTemplate.objects.exclude(source_kind="local", owner__isnull=True),
+        pk=character_id, is_archived=False,
+    )
     if not request.user.is_authenticated:
         return redirect(f"{reverse('accounts:login')}?{urlencode({'next': character.get_absolute_url()})}")
     try:

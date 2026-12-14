@@ -1,7 +1,9 @@
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from django.db import DatabaseError
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from unittest.mock import patch
 
 from characters.models import CharacterTemplate
 from stories.models import MemoryFact, Message, RoleplaySession
@@ -21,12 +23,13 @@ class AccountAndOwnershipTests(TestCase):
 
     def test_guest_catalog_and_authentication_gate(self):
         self.assertContains(self.client.get(reverse("characters:catalog")), "Демо")
-        self.assertNotContains(self.client.get(reverse("characters:catalog")), "Лира")
+        self.assertContains(self.client.get(reverse("characters:catalog")), "Лира")
         self.assertEqual(self.client.get(self.story.get_absolute_url()).status_code, 302)
         self.assertEqual(self.client.get(reverse("characters:mine")).status_code, 302)
         self.assertEqual(self.client.post(reverse("stories:start", args=[self.demo.pk])).status_code, 302)
         self.assertFalse(RoleplaySession.objects.filter(owner__isnull=True).exists())
         self.assertEqual(self.client.get(self.demo.get_absolute_url()).status_code, 200)
+        self.assertEqual(self.client.get(self.character.get_absolute_url()).status_code, 200)
 
     def test_registration_login_logout_and_profile(self):
         response = self.client.post(reverse("accounts:register"), {
@@ -54,11 +57,12 @@ class AccountAndOwnershipTests(TestCase):
 
     def test_other_user_cannot_read_or_change_private_data(self):
         self.client.force_login(self.bob)
-        self.assertNotContains(self.client.get(reverse("characters:catalog")), "Лира")
+        self.assertContains(self.client.get(reverse("characters:catalog")), "Лира")
+        self.assertContains(self.client.get(self.character.get_absolute_url()), "Лира")
         self.assertNotContains(self.client.get(reverse("characters:mine")), "Лира")
         self.assertNotContains(self.client.get(reverse("stories:index")), "Секрет Алисы")
         for url in [
-            self.character.get_absolute_url(), reverse("characters:edit", args=[self.character.pk]),
+            reverse("characters:edit", args=[self.character.pk]),
             reverse("characters:initial_relationships", args=[self.character.pk]),
             reverse("characters:delete", args=[self.character.pk]), self.story.get_absolute_url(),
             reverse("stories:settings", args=[self.story.pk]), reverse("stories:memory", args=[self.story.pk]),
@@ -68,23 +72,51 @@ class AccountAndOwnershipTests(TestCase):
             self.assertEqual(self.client.get(url).status_code, 404, url)
         self.assertEqual(self.client.post(reverse("stories:send", args=[self.story.pk]), {"content": "Взлом", "request_key": "bad"}).status_code, 404)
         self.assertEqual(self.client.post(reverse("characters:delete", args=[self.character.pk])).status_code, 404)
-        self.assertEqual(self.client.post(reverse("stories:start", args=[self.character.pk])).status_code, 404)
+        response = self.client.post(reverse("stories:start", args=[self.character.pk]))
+        new_story = RoleplaySession.objects.get(owner=self.bob)
+        self.assertRedirects(response, new_story.get_absolute_url())
+        self.assertEqual(new_story.character_id, self.character.pk)
         self.assertTrue(CharacterTemplate.objects.filter(pk=self.character.pk, is_archived=False).exists())
         self.assertEqual(self.story.messages.count(), 1)
 
-    def test_archiving_preserves_existing_story_messages_and_memory(self):
+    def test_unclaimed_and_archived_characters_stay_out_of_public_catalog(self):
+        unclaimed = CharacterTemplate.objects.create(name="Без владельца")
+        archived = CharacterTemplate.objects.create(name="Архивный", owner=self.alice, is_archived=True)
+        for character in [unclaimed, archived]:
+            self.assertNotContains(self.client.get(reverse("characters:catalog")), character.name)
+            self.assertEqual(self.client.get(character.get_absolute_url()).status_code, 404)
+        self.client.force_login(self.bob)
+        self.assertEqual(self.client.post(reverse("stories:start", args=[unclaimed.pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("stories:start", args=[archived.pk])).status_code, 404)
+
+    def test_deleting_character_removes_its_stories_for_every_user(self):
+        bob_story = create_story(self.character, self.bob)
+        bob_message = Message.objects.create(story=bob_story, role="user", content="Секрет Боба")
+        unrelated_story = create_story(self.demo, self.bob)
         self.client.force_login(self.alice)
         url = reverse("characters:delete", args=[self.character.pk])
-        self.assertContains(self.client.get(url), "Лира")
+        self.assertContains(self.client.get(url), "в том числе у других пользователей")
         self.assertFalse(CharacterTemplate.objects.get(pk=self.character.pk).is_archived)
         self.assertRedirects(self.client.post(url), reverse("characters:mine"))
-        self.character.refresh_from_db()
-        self.assertTrue(self.character.is_archived)
+        self.assertFalse(CharacterTemplate.objects.filter(pk=self.character.pk).exists())
         self.assertNotContains(self.client.get(reverse("characters:mine")), "Лира")
         self.assertEqual(self.client.get(self.character.get_absolute_url()).status_code, 404)
-        self.assertContains(self.client.get(self.story.get_absolute_url()), "Секрет Алисы")
-        self.assertContains(self.client.get(reverse("stories:memory", args=[self.story.pk])), "Память Алисы")
+        self.assertFalse(RoleplaySession.objects.filter(pk__in=[self.story.pk, bob_story.pk]).exists())
+        self.assertFalse(Message.objects.filter(pk__in=[self.message.pk, bob_message.pk]).exists())
+        self.assertFalse(MemoryFact.objects.filter(pk=self.fact.pk).exists())
+        self.assertTrue(RoleplaySession.objects.filter(pk=unrelated_story.pk).exists())
+        self.client.force_login(self.bob)
+        self.assertEqual(self.client.get(bob_story.get_absolute_url()).status_code, 404)
         self.assertEqual(self.client.post(url).status_code, 404)
+
+    def test_failed_character_deletion_keeps_its_stories(self):
+        self.client.force_login(self.alice)
+        with patch.object(CharacterTemplate, "delete", side_effect=DatabaseError("test failure")):
+            response = self.client.post(reverse("characters:delete", args=[self.character.pk]))
+        self.assertEqual(response.status_code, 500)
+        self.assertTrue(CharacterTemplate.objects.filter(pk=self.character.pk).exists())
+        self.assertTrue(RoleplaySession.objects.filter(pk=self.story.pk).exists())
+        self.assertTrue(Message.objects.filter(pk=self.message.pk).exists())
 
     def test_story_rename_keeps_id_and_other_stories(self):
         self.client.force_login(self.alice)
@@ -117,4 +149,4 @@ class AccountAndOwnershipTests(TestCase):
         strict.force_login(self.alice)
         url = reverse("characters:delete", args=[self.character.pk])
         self.assertEqual(strict.post(url).status_code, 403)
-        self.assertFalse(CharacterTemplate.objects.get(pk=self.character.pk).is_archived)
+        self.assertTrue(CharacterTemplate.objects.filter(pk=self.character.pk).exists())

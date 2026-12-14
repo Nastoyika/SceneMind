@@ -3,6 +3,6 @@
     <div class="card-body">
         <h3>{{ character.name }}</h3>
         <p>{{ character.description|default:'История начинается с одного разговора.'|truncatechars:105 }}</p>
-        <div class="card-meta"><span>{% if character.source_kind == 'demo' %}Демонстрационный{% else %}Мой персонаж{% endif %}</span><span class="badge">SFW</span></div>
+        <div class="card-meta"><span>{% if character.source_kind == 'demo' %}Демонстрационный{% elif character.owner_id == request.user.pk %}Мой персонаж{% elif character.owner %}Автор: {{ character.owner.username }}{% else %}Персонаж пользователя{% endif %}</span><span class="badge">SFW</span></div>
     </div>
 </a>

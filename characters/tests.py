@@ -16,7 +16,7 @@ class CharacterPagesTests(TestCase):
         self.user = get_user_model().objects.create_user("tester", password="safe-test-password-2026")
         self.client.force_login(self.user)
 
-    def test_character_photo_upload_display_and_owner_access(self):
+    def test_character_photo_upload_display_and_public_access(self):
         image_bytes = BytesIO()
         Image.new("RGB", (40, 50), "orange").save(image_bytes, format="PNG")
         with TemporaryDirectory() as media_dir, override_settings(MEDIA_ROOT=media_dir):
@@ -42,9 +42,18 @@ class CharacterPagesTests(TestCase):
             self.assertIn("new-photo", character.photo.name)
             other = get_user_model().objects.create_user("other", password="safe-test-password-2026")
             self.client.force_login(other)
-            self.assertEqual(self.client.get(photo_url).status_code, 404)
+            other_photo = self.client.get(photo_url)
+            self.assertEqual(other_photo.status_code, 200)
+            other_photo.close()
             self.client.logout()
-            self.assertEqual(self.client.get(photo_url).status_code, 404)
+            guest_photo = self.client.get(photo_url)
+            self.assertEqual(guest_photo.status_code, 200)
+            guest_photo.close()
+            self.client.force_login(self.user)
+            saved_photo_name = character.photo.name
+            with self.captureOnCommitCallbacks(execute=True):
+                self.client.post(reverse("characters:delete", args=[character.pk]))
+            self.assertFalse(character.photo.storage.exists(saved_photo_name))
 
     def test_invalid_photo_is_rejected(self):
         fake = SimpleUploadedFile("fake.png", b"not an image", content_type="image/png")
@@ -73,7 +82,7 @@ class CharacterPagesTests(TestCase):
         response = self.client.get(reverse("characters:catalog"), {"q": "сАЙМОН"})
         self.assertContains(response, own.name)
         self.assertNotContains(response, demo.name)
-        self.assertNotContains(response, "Саймон чужой")
+        self.assertContains(response, "Саймон чужой")
         response = self.client.get(reverse("characters:catalog"), {"q": "снов"})
         self.assertContains(response, demo.name)
         self.assertNotContains(response, own.name)

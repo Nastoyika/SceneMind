@@ -1,7 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import DatabaseError
-from django.db.models import Q
+from django.db import DatabaseError, transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -16,11 +15,9 @@ def home(request):
 
 def catalog(request):
     query = request.GET.get("q", "").strip()[:100]
-    characters = CharacterTemplate.objects.filter(source_kind="demo", is_archived=False)
-    if request.user.is_authenticated:
-        characters = CharacterTemplate.objects.filter(
-            Q(source_kind="demo") | Q(source_kind="local", owner=request.user), is_archived=False,
-        )
+    characters = CharacterTemplate.objects.filter(is_archived=False).exclude(
+        source_kind="local", owner__isnull=True,
+    ).select_related("owner")
     if query:
         characters = characters.filter(search_text__contains=query.casefold())
     characters = characters.order_by("source_kind", "id")
@@ -28,19 +25,18 @@ def catalog(request):
 
 
 def detail(request, pk):
-    visible = CharacterTemplate.objects.filter(source_kind="demo", is_archived=False)
-    if request.user.is_authenticated:
-        visible = CharacterTemplate.objects.filter(
-            Q(source_kind="demo", is_archived=False) | Q(source_kind="local", owner=request.user, is_archived=False),
-        )
-    character = get_object_or_404(visible, pk=pk)
+    character = get_object_or_404(
+        CharacterTemplate.objects.exclude(source_kind="local", owner__isnull=True).select_related("owner"),
+        pk=pk, is_archived=False,
+    )
     return render(request, "characters/detail.html", {"character": character, "can_edit": character.owner_id == request.user.pk and character.source_kind == "local"})
 
 
 def photo(request, pk):
-    character = get_object_or_404(CharacterTemplate, pk=pk)
-    if character.source_kind != "demo" and character.owner_id != request.user.pk:
-        raise Http404
+    character = get_object_or_404(
+        CharacterTemplate.objects.exclude(source_kind="local", owner__isnull=True),
+        pk=pk, is_archived=False,
+    )
     if not character.photo:
         raise Http404
     try:
@@ -106,12 +102,18 @@ def initial_relationships(request, pk):
 @login_required
 def delete(request, pk):
     character = get_object_or_404(CharacterTemplate, pk=pk, owner=request.user, source_kind="local", is_archived=False)
+    story_count = character.stories.count()
     if request.method == "POST":
         try:
-            character.is_archived = True
-            character.save(update_fields=["is_archived", "updated_at"])
+            photo_name = character.photo.name
+            photo_storage = character.photo.storage
+            with transaction.atomic():
+                character.stories.all().delete()
+                character.delete()
+                if photo_name:
+                    transaction.on_commit(lambda: photo_storage.delete(photo_name), robust=True)
         except DatabaseError:
-            return render(request, "characters/delete.html", {"character": character, "error": "Не удалось удалить персонажа. Попробуйте ещё раз."}, status=500)
-        messages.success(request, f"Персонаж «{character.name}» удалён из активных карточек. Существующие истории сохранены.")
+            return render(request, "characters/delete.html", {"character": character, "story_count": story_count, "error": "Не удалось удалить персонажа. Попробуйте ещё раз."}, status=500)
+        messages.success(request, f"Персонаж «{character.name}» и связанные с ним истории удалены.")
         return redirect("characters:mine")
-    return render(request, "characters/delete.html", {"character": character})
+    return render(request, "characters/delete.html", {"character": character, "story_count": story_count})
